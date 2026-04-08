@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('reservations.add') }}" class="btn btn-primary btn-sm">+ New Reservation</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reservations</h1>
+    <p>Track book reservation requests</p>
+  </div>
+  <a href="{{ url_for('reservations.add') }}" class="btn btn-primary">+ New Reservation</a>
+</div>
+
+<!-- Filter -->
+<form method="GET" class="filter-bar">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="liveFilter" placeholder="Filter by book, member…" autocomplete="off">
+  </div>
+  <select name="status" class="form-control" style="width:auto;min-width:150px;" onchange="this.form.submit()">
+    <option value="">All Status</option>
+    <option value="pending"   {% if status_filter=='pending' %}selected{% endif %}>Pending</option>
+    <option value="fulfilled" {% if status_filter=='fulfilled'%}selected{% endif %}>Fulfilled</option>
+    <option value="cancelled" {% if status_filter=='cancelled'%}selected{% endif %}>Cancelled</option>
+  </select>
+  {% if status_filter %}
+  <a href="{{ url_for('reservations.index') }}" class="btn btn-ghost btn-sm">✕ Clear</a>
+  {% endif %}
+</form>
+
+{% if reservations %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Book</th><th>Member</th><th>Reserved On</th><th>Availability</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in reservations %}
+      <tr>
+        <td class="text-muted">{{ r.id }}</td>
+        <td><span class="fw-600">{{ r.book.title[:35] }}{% if r.book.title|length>35%}…{% endif %}</span></td>
+        <td>{{ r.member.name }}</td>
+        <td>{{ r.reserved_date.strftime('%d %b %Y') }}</td>
+        <td>
+          {% if r.book.is_available %}
+          <span class="badge badge-success">Available Now</span>
+          {% else %}
+          <span class="badge badge-muted">Not Available</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.status == 'pending' %}<span class="badge badge-warning">Pending</span>
+          {% elif r.status == 'fulfilled' %}<span class="badge badge-success">Fulfilled</span>
+          {% else %}<span class="badge badge-muted">Cancelled</span>{% endif %}
+        </td>
+        <td>
+          {% if r.status == 'pending' %}
+          <div class="flex gap-2">
+            {% if current_user.is_admin %}
+            <form method="POST" action="{{ url_for('reservations.fulfill', res_id=r.id) }}">
+              <button type="submit" class="btn btn-success btn-sm">✓ Fulfill</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('reservations.cancel', res_id=r.id) }}"
+                  data-confirm="Cancel this reservation?">
+              <button type="submit" class="btn btn-danger btn-sm">✕ Cancel</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="text-muted" style="font-size:12px;">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🔖</div>
+  <h3>No reservations found</h3>
+  <p>Make a reservation for an unavailable book.</p>
+  <a href="{{ url_for('reservations.add') }}" class="btn btn-primary mt-3">+ New Reservation</a>
+</div>
+{% endif %}
+{% endblock %}

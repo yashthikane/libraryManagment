@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+{% if current_user.is_admin %}
+<a href="{{ url_for('books.add') }}" class="btn btn-primary btn-sm">+ Add Book</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Books</h1>
+    <p>{{ books|length }} book title(s) found</p>
+  </div>
+  {% if current_user.is_admin %}
+  <a href="{{ url_for('books.add') }}" class="btn btn-primary">+ Add Book</a>
+  {% endif %}
+</div>
+
+<!-- Filter bar -->
+<form method="GET" action="{{ url_for('books.index') }}" class="filter-bar">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" name="q" id="liveFilter" placeholder="Search title, author, ISBN…"
+           value="{{ query }}" autocomplete="off">
+  </div>
+  <select name="genre" class="form-control" style="width:auto;min-width:140px;">
+    <option value="">All Genres</option>
+    {% for g in genres %}
+    <option value="{{ g }}" {% if g == genre_filter %}selected{% endif %}>{{ g }}</option>
+    {% endfor %}
+  </select>
+  <select name="available" class="form-control" style="width:auto;min-width:140px;">
+    <option value="">All Availability</option>
+    <option value="available" {% if availability=='available' %}selected{% endif %}>Available</option>
+    <option value="unavailable" {% if availability=='unavailable' %}selected{% endif %}>Unavailable</option>
+  </select>
+  <button type="submit" class="btn btn-ghost btn-sm">Apply</button>
+  {% if query or genre_filter or availability %}
+  <a href="{{ url_for('books.index') }}" class="btn btn-ghost btn-sm">✕ Clear</a>
+  {% endif %}
+</form>
+
+{% if books %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>ISBN</th>
+        <th>Genre</th>
+        <th>Year</th>
+        <th>Copies</th>
+        <th>Status</th>
+        {% if current_user.is_admin %}<th>Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td class="text-muted">{{ loop.index }}</td>
+        <td><span class="fw-600">{{ book.title }}</span></td>
+        <td>{{ book.author }}</td>
+        <td style="font-family:monospace;font-size:12px;color:var(--text-muted);">{{ book.isbn }}</td>
+        <td>{% if book.genre %}<span class="badge badge-info">{{ book.genre }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        <td>{{ book.published_year or '—' }}</td>
+        <td>{{ book.available_copies }}/{{ book.total_copies }}</td>
+        <td>
+          {% if book.is_available %}
+          <span class="badge badge-success">Available</span>
+          {% else %}
+          <span class="badge badge-danger">Unavailable</span>
+          {% endif %}
+        </td>
+        {% if current_user.is_admin %}
+        <td>
+          <div class="flex gap-2">
+            <a href="{{ url_for('books.edit', book_id=book.id) }}" class="btn btn-ghost btn-sm">✏️</a>
+            <form method="POST" action="{{ url_for('books.delete', book_id=book.id) }}"
+                  data-confirm="Delete '{{ book.title }}'? This cannot be undone.">
+              <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+            </form>
+          </div>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📚</div>
+  <h3>No books found</h3>
+  <p>{% if query or genre_filter %}Try adjusting your search filters.{% else %}Add your first book to get started.{% endif %}</p>
+  {% if current_user.is_admin and not query %}
+  <a href="{{ url_for('books.add') }}" class="btn btn-primary mt-3">+ Add First Book</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

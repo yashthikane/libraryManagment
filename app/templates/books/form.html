@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('books.index') }}" class="btn btn-ghost btn-sm">← Back to Books</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if action == 'add' %}Add New Book{% else %}Edit Book{% endif %}</h1>
+    <p>{% if action == 'add' %}Fill in the details to add a book to the catalogue.{% else %}Update the book's information below.{% endif %}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form method="POST"
+        action="{% if action == 'add' %}{{ url_for('books.add') }}{% else %}{{ url_for('books.edit', book_id=book.id) }}{% endif %}">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Book Title *</label>
+        <input type="text" id="title" name="title" class="form-control"
+               value="{{ book.title if book else '' }}"
+               placeholder="e.g. Introduction to Algorithms" required>
+      </div>
+      <div class="form-group">
+        <label for="author">Author *</label>
+        <input type="text" id="author" name="author" class="form-control"
+               value="{{ book.author if book else '' }}"
+               placeholder="e.g. Thomas H. Cormen" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="isbn">ISBN *</label>
+        <input type="text" id="isbn" name="isbn" class="form-control"
+               value="{{ book.isbn if book else '' }}"
+               placeholder="e.g. 978-0262033848" required>
+      </div>
+      <div class="form-group">
+        <label for="genre">Genre</label>
+        <input type="text" id="genre" name="genre" class="form-control"
+               value="{{ book.genre if book else '' }}"
+               placeholder="e.g. Computer Science" list="genre-list">
+        <datalist id="genre-list">
+          <option value="Computer Science">
+          <option value="Software Engineering">
+          <option value="Classic Fiction">
+          <option value="Literary Fiction">
+          <option value="Dystopian Fiction">
+          <option value="Science">
+          <option value="Mathematics">
+          <option value="History">
+          <option value="Biography">
+        </datalist>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="total_copies">Total Copies *</label>
+        <input type="number" id="total_copies" name="total_copies" class="form-control"
+               value="{{ book.total_copies if book else 1 }}" min="1" required>
+      </div>
+      <div class="form-group">
+        <label for="published_year">Published Year</label>
+        <input type="number" id="published_year" name="published_year" class="form-control"
+               value="{{ book.published_year if book else '' }}" min="1000" max="2100"
+               placeholder="e.g. 2009">
+      </div>
+    </div>
+
+    <div class="flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">
+        {% if action == 'add' %}📖 Add Book{% else %}💾 Save Changes{% endif %}
+      </button>
+      <a href="{{ url_for('books.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

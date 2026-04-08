@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('members.index') }}" class="btn btn-ghost btn-sm">← Back to Members</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if action == 'add' %}Add Member{% else %}Edit Member{% endif %}</h1>
+    <p>{% if action == 'add' %}Register a new library member manually.{% else %}Update member information below.{% endif %}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <form method="POST"
+        action="{% if action=='add' %}{{ url_for('members.add') }}{% else %}{{ url_for('members.edit', member_id=member.id) }}{% endif %}">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" name="name" class="form-control"
+               value="{{ member.name if member else '' }}" placeholder="e.g. Alice Smith" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" class="form-control"
+               value="{{ member.email if member else '' }}" placeholder="e.g. alice@example.com" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" class="form-control"
+               value="{{ member.phone if member else '' }}" placeholder="e.g. 9876543210">
+      </div>
+      {% if action == 'edit' %}
+      <div class="form-group">
+        <label>Membership Status</label>
+        <div class="toggle-group" style="margin-top:10px;">
+          <input type="checkbox" class="toggle" name="is_active" id="is_active"
+                 {% if member.is_active %}checked{% endif %}>
+          <label for="is_active" style="margin:0;font-weight:400;">Active Member</label>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="form-group">
+      <label for="address">Address</label>
+      <textarea id="address" name="address" class="form-control"
+                placeholder="Residential address">{{ member.address if member else '' }}</textarea>
+    </div>
+
+    <div class="flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">
+        {% if action == 'add' %}👤 Add Member{% else %}💾 Save Changes{% endif %}
+      </button>
+      <a href="{{ url_for('members.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

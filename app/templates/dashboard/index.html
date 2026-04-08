@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Library overview and key statistics</p>
+  </div>
+  {% if current_user.is_admin %}
+  <a href="{{ url_for('transactions.issue') }}" class="btn btn-primary">📤 Issue Book</a>
+  {% endif %}
+</div>
+
+<!-- ── STAT CARDS ── -->
+<div class="stat-grid">
+  <div class="stat-card" style="--stat-color:#6c63ff;">
+    <div class="stat-icon">📚</div>
+    <div class="stat-value" data-target="{{ stats.total_books }}">{{ stats.total_books }}</div>
+    <div class="stat-label">Total Book Titles</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#10b981;">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value" data-target="{{ stats.available_copies }}">{{ stats.available_copies }}</div>
+    <div class="stat-label">Available Copies</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#f59e0b;">
+    <div class="stat-icon">📤</div>
+    <div class="stat-value" data-target="{{ stats.total_issued }}">{{ stats.total_issued }}</div>
+    <div class="stat-label">Currently Issued</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#ef4444;">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-value" data-target="{{ stats.overdue_count }}">{{ stats.overdue_count }}</div>
+    <div class="stat-label">Overdue Returns</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#3b82f6;">
+    <div class="stat-icon">👥</div>
+    <div class="stat-value" data-target="{{ stats.active_members }}">{{ stats.active_members }}</div>
+    <div class="stat-label">Active Members</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#8b5cf6;">
+    <div class="stat-icon">🔖</div>
+    <div class="stat-value" data-target="{{ stats.pending_reservations }}">{{ stats.pending_reservations }}</div>
+    <div class="stat-label">Pending Reservations</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#06b6d4;">
+    <div class="stat-icon">📊</div>
+    <div class="stat-value" data-target="{{ stats.total_transactions }}">{{ stats.total_transactions }}</div>
+    <div class="stat-label">Total Transactions</div>
+  </div>
+  <div class="stat-card" style="--stat-color:#f59e0b;">
+    <div class="stat-icon">💰</div>
+    <div class="stat-value">₹{{ '%.0f'|format(stats.total_fines) }}</div>
+    <div class="stat-label">Total Fines Collected</div>
+  </div>
+</div>
+
+<!-- ── BOTTOM GRID ── -->
+<div class="dashboard-grid">
+
+  <!-- Recent Transactions -->
+  <div class="card">
+    <div class="section-title">🕓 Recent Transactions</div>
+    {% if recent_transactions %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Issued</th>
+            <th>Due</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in recent_transactions %}
+          <tr>
+            <td><span class="fw-600">{{ t.book.title[:30] }}{% if t.book.title|length > 30 %}…{% endif %}</span></td>
+            <td>{{ t.member.name }}</td>
+            <td>{{ t.issued_date.strftime('%d %b %Y') }}</td>
+            <td>{{ t.due_date.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if t.status == 'issued' %}
+                <span class="badge badge-info">Issued</span>
+              {% elif t.status == 'returned' %}
+                <span class="badge badge-success">Returned</span>
+              {% else %}
+                <span class="badge badge-danger">Overdue</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:32px 20px;">
+      <div class="empty-icon">📋</div>
+      <p>No transactions yet</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Overdue Books -->
+  <div class="card">
+    <div class="section-title">⚠️ Overdue Books</div>
+    {% if overdue_list %}
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      {% for t in overdue_list %}
+      <div style="background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:12px;">
+        <div class="fw-600" style="color:#fff;font-size:13px;">{{ t.book.title[:35] }}{% if t.book.title|length > 35 %}…{% endif %}</div>
+        <div class="text-muted" style="font-size:12px;margin-top:2px;">{{ t.member.name }}</div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span class="badge badge-danger" style="font-size:11px;">Due {{ t.due_date.strftime('%d %b') }}</span>
+          {% if t.fine_amount > 0 %}
+          <span class="text-warning" style="font-size:12px;">₹{{ '%.2f'|format(t.fine_amount) }}</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('transactions.overdue') }}" class="btn btn-ghost btn-sm mt-3" style="width:100%;justify-content:center;">View All Overdue →</a>
+    {% else %}
+    <div class="empty-state" style="padding:32px 20px;">
+      <div class="empty-icon">✅</div>
+      <h3 style="font-size:14px;">No overdue books!</h3>
+    </div>
+    {% endif %}
+  </div>
+
+</div><!-- .dashboard-grid -->
+{% endblock %}

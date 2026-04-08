@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('members.index') }}" class="btn btn-ghost btn-sm">← Back to Members</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Register New User</h1>
+    <p>Create a new admin or member account</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form method="POST" action="{{ url_for('auth.register') }}">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="username">Username *</label>
+        <input type="text" id="username" name="username" class="form-control"
+               placeholder="e.g. alice_smith" required minlength="3">
+      </div>
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" class="form-control"
+               placeholder="e.g. alice@example.com" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input type="password" id="password" name="password" class="form-control"
+               placeholder="Minimum 6 characters" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password *</label>
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+               placeholder="Re-enter password" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="role">Role *</label>
+      <select id="role" name="role" class="form-control" onchange="toggleMemberFields(this.value)">
+        <option value="member">Member</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <div id="member-fields">
+      <hr class="divider">
+      <p class="text-muted" style="font-size:12.5px;margin-bottom:12px;">Member Profile Information</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Alice Smith">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="text" id="phone" name="phone" class="form-control" placeholder="e.g. 9876543210">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea id="address" name="address" class="form-control" placeholder="Residential address"></textarea>
+      </div>
+    </div>
+
+    <div class="flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">👤 Register User</button>
+      <a href="{{ url_for('members.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleMemberFields(role) {
+  document.getElementById('member-fields').style.display = role === 'member' ? '' : 'none';
+}
+</script>
+{% endblock %}

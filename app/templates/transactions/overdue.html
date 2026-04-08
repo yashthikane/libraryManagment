@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>⚠️ Overdue Books</h1>
+    <p>Books that have not been returned past their due date</p>
+  </div>
+</div>
+
+{% if transactions %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Book</th><th>Member</th><th>Issued</th><th>Due Date</th><th>Days Overdue</th><th>Est. Fine</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      {% set days_over = (now - t.due_date).days if now is defined else 0 %}
+      <tr>
+        <td class="text-muted">{{ t.id }}</td>
+        <td><span class="fw-600 text-danger">{{ t.book.title[:35] }}{% if t.book.title|length>35%}…{% endif %}</span></td>
+        <td>{{ t.member.name }}<br><span class="text-muted" style="font-size:11px;">{{ t.member.email }}</span></td>
+        <td>{{ t.issued_date.strftime('%d %b %Y') }}</td>
+        <td><span class="badge badge-danger">{{ t.due_date.strftime('%d %b %Y') }}</span></td>
+        <td><span class="text-danger fw-600">{{ t.calculate_fine(1)|int }} day(s)</span></td>
+        <td><span class="text-warning fw-600">₹{{ '%.2f'|format(t.calculate_fine(2.0)) }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('transactions.return_book', txn_id=t.id) }}"
+                data-confirm="Mark this overdue book as returned? Fine will be calculated.">
+            <button type="submit" class="btn btn-success btn-sm">↩ Return</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🎉</div>
+  <h3>No overdue books!</h3>
+  <p>All issued books are within their due dates. Great job!</p>
+</div>
+{% endif %}
+{% endblock %}

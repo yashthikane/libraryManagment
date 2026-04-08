@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('transactions.issue') }}" class="btn btn-primary btn-sm">📤 Issue Book</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Transactions</h1>
+    <p>All book issuance records</p>
+  </div>
+  <a href="{{ url_for('transactions.issue') }}" class="btn btn-primary">📤 Issue Book</a>
+</div>
+
+<!-- Status filter -->
+<form method="GET" class="filter-bar">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="liveFilter" placeholder="Filter by book, member…" autocomplete="off">
+  </div>
+  <select name="status" class="form-control" style="width:auto;min-width:140px;" onchange="this.form.submit()">
+    <option value="">All Status</option>
+    <option value="issued"   {% if status_filter=='issued' %}selected{% endif %}>Issued</option>
+    <option value="returned" {% if status_filter=='returned'%}selected{% endif %}>Returned</option>
+    <option value="overdue"  {% if status_filter=='overdue' %}selected{% endif %}>Overdue</option>
+  </select>
+  {% if status_filter %}
+  <a href="{{ url_for('transactions.index') }}" class="btn btn-ghost btn-sm">✕ Clear</a>
+  {% endif %}
+</form>
+
+{% if transactions %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Book</th>
+        <th>Member</th>
+        <th>Issued</th>
+        <th>Due</th>
+        <th>Returned</th>
+        <th>Fine</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td class="text-muted">{{ t.id }}</td>
+        <td><span class="fw-600">{{ t.book.title[:30] }}{% if t.book.title|length>30%}…{% endif %}</span></td>
+        <td>{{ t.member.name }}</td>
+        <td>{{ t.issued_date.strftime('%d %b %Y') }}</td>
+        <td>{{ t.due_date.strftime('%d %b %Y') }}</td>
+        <td>{% if t.returned_date %}{{ t.returned_date.strftime('%d %b %Y') }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        <td>
+          {% if t.fine_amount > 0 %}
+          <span class="text-warning fw-600">₹{{ '%.2f'|format(t.fine_amount) }}</span>
+          {% else %}<span class="text-muted">₹0</span>{% endif %}
+        </td>
+        <td>
+          {% if t.status == 'issued' %}<span class="badge badge-info">Issued</span>
+          {% elif t.status == 'returned' %}<span class="badge badge-success">Returned</span>
+          {% else %}<span class="badge badge-danger">Overdue</span>{% endif %}
+        </td>
+        <td>
+          {% if t.status != 'returned' %}
+          <form method="POST" action="{{ url_for('transactions.return_book', txn_id=t.id) }}"
+                data-confirm="Mark this book as returned? Late fees will be calculated.">
+            <button type="submit" class="btn btn-success btn-sm">↩ Return</button>
+          </form>
+          {% else %}
+          <span class="text-muted" style="font-size:12px;">Returned</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📋</div>
+  <h3>No transactions found</h3>
+  <p>Issue a book to create the first transaction.</p>
+  <a href="{{ url_for('transactions.issue') }}" class="btn btn-primary mt-3">📤 Issue First Book</a>
+</div>
+{% endif %}
+{% endblock %}

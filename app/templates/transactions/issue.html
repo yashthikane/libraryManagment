@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('transactions.index') }}" class="btn btn-ghost btn-sm">← Back to Transactions</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Issue a Book</h1>
+    <p>Assign a book copy to a library member</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <form method="POST" action="{{ url_for('transactions.issue') }}">
+    <div class="form-group">
+      <label for="book_id">Select Book *</label>
+      <select id="book_id" name="book_id" class="form-control" required>
+        <option value="">-- Choose a book --</option>
+        {% for book in books %}
+        <option value="{{ book.id }}">
+          {{ book.title }} — {{ book.author }} ({{ book.available_copies }} available)
+        </option>
+        {% endfor %}
+      </select>
+      {% if not books %}
+      <p class="text-warning" style="font-size:12px;margin-top:6px;">⚠️ No books with available copies.</p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="member_id">Select Member *</label>
+      <select id="member_id" name="member_id" class="form-control" required>
+        <option value="">-- Choose a member --</option>
+        {% for member in members %}
+        <option value="{{ member.id }}">{{ member.name }} — {{ member.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="loan_days">Loan Period (days) *</label>
+      <input type="number" id="loan_days" name="loan_days" class="form-control"
+             value="14" min="1" max="90">
+      <p class="text-muted" style="font-size:12px;margin-top:4px;">Default is 14 days. Fine: ₹2/day after due date.</p>
+    </div>
+
+    <div class="flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary" {% if not books %}disabled{% endif %}>
+        📤 Issue Book
+      </button>
+      <a href="{{ url_for('transactions.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

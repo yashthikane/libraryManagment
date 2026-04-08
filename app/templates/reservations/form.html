@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('reservations.index') }}" class="btn btn-ghost btn-sm">← Back to Reservations</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>New Reservation</h1>
+    <p>Reserve a book for a member</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:500px;">
+  <form method="POST" action="{{ url_for('reservations.add') }}">
+    <div class="form-group">
+      <label for="book_id">Book *</label>
+      <select id="book_id" name="book_id" class="form-control" required>
+        <option value="">-- Select a book --</option>
+        {% for book in books %}
+        <option value="{{ book.id }}">
+          {{ book.title }} — {{ book.author }}
+          {% if not book.is_available %}(No copies available){% else %}({{ book.available_copies }} available){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="member_id">Member *</label>
+      <select id="member_id" name="member_id" class="form-control" required>
+        <option value="">-- Select a member --</option>
+        {% for member in members %}
+        <option value="{{ member.id }}">{{ member.name }} — {{ member.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">🔖 Make Reservation</button>
+      <a href="{{ url_for('reservations.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

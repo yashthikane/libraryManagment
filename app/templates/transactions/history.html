@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Issuance History</h1>
+    <p>Complete log of all book transactions</p>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('transactions.history') }}" class="filter-bar">
+  <select name="member_id" class="form-control" style="width:auto;min-width:160px;">
+    <option value="">All Members</option>
+    {% for m in members %}
+    <option value="{{ m.id }}" {% if sel_member == m.id %}selected{% endif %}>{{ m.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="book_id" class="form-control" style="width:auto;min-width:200px;">
+    <option value="">All Books</option>
+    {% for b in books %}
+    <option value="{{ b.id }}" {% if sel_book == b.id %}selected{% endif %}>{{ b.title[:40] }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-ghost btn-sm">Apply Filter</button>
+  {% if sel_member or sel_book %}
+  <a href="{{ url_for('transactions.history') }}" class="btn btn-ghost btn-sm">✕ Clear</a>
+  {% endif %}
+</form>
+
+{% if transactions %}
+<p class="text-muted" style="margin-bottom:12px;font-size:13px;">{{ transactions|length }} record(s)</p>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td class="text-muted">{{ t.id }}</td>
+        <td><span class="fw-600">{{ t.book.title[:35] }}{% if t.book.title|length>35%}…{% endif %}</span></td>
+        <td>{{ t.member.name }}</td>
+        <td>{{ t.issued_date.strftime('%d %b %Y') }}</td>
+        <td>{{ t.due_date.strftime('%d %b %Y') }}</td>
+        <td>{% if t.returned_date %}{{ t.returned_date.strftime('%d %b %Y') }}{% else %}<span class="text-muted">Pending</span>{% endif %}</td>
+        <td>{% if t.fine_amount > 0 %}<span class="text-warning fw-600">₹{{ '%.2f'|format(t.fine_amount) }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        <td>
+          {% if t.status == 'issued' %}<span class="badge badge-info">Issued</span>
+          {% elif t.status == 'returned' %}<span class="badge badge-success">Returned</span>
+          {% else %}<span class="badge badge-danger">Overdue</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🕓</div>
+  <h3>No records found</h3>
+  <p>Adjust your filters or issue the first book.</p>
+</div>
+{% endif %}
+{% endblock %}

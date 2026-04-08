@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block topbar_actions %}
+<a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">+ Register User</a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Members</h1>
+    <p>{{ members|length }} member(s) found</p>
+  </div>
+  <a href="{{ url_for('members.add') }}" class="btn btn-primary">+ Add Member</a>
+</div>
+
+<form method="GET" action="{{ url_for('members.index') }}" class="filter-bar">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" name="q" id="liveFilter" placeholder="Search name, email, phone…"
+           value="{{ query }}" autocomplete="off">
+  </div>
+  <select name="status" class="form-control" style="width:auto;min-width:140px;">
+    <option value="">All Status</option>
+    <option value="active"  {% if status=='active' %}selected{% endif %}>Active</option>
+    <option value="inactive"{% if status=='inactive'%}selected{% endif %}>Inactive</option>
+  </select>
+  <button type="submit" class="btn btn-ghost btn-sm">Apply</button>
+  {% if query or status %}
+  <a href="{{ url_for('members.index') }}" class="btn btn-ghost btn-sm">✕ Clear</a>
+  {% endif %}
+</form>
+
+{% if members %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Member Since</th>
+        <th>Active Borrows</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td class="text-muted">{{ m.id }}</td>
+        <td><span class="fw-600">{{ m.name }}</span></td>
+        <td>{{ m.email }}</td>
+        <td>{{ m.phone or '—' }}</td>
+        <td>{{ m.membership_date.strftime('%d %b %Y') }}</td>
+        <td>
+          {% set borrows = m.active_borrows %}
+          {% if borrows > 0 %}
+          <span class="badge badge-warning">{{ borrows }}</span>
+          {% else %}
+          <span class="text-muted">0</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if m.is_active %}
+          <span class="badge badge-success">Active</span>
+          {% else %}
+          <span class="badge badge-muted">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="flex gap-2">
+            <a href="{{ url_for('members.edit', member_id=m.id) }}" class="btn btn-ghost btn-sm">✏️</a>
+            <form method="POST" action="{{ url_for('members.delete', member_id=m.id) }}"
+                  data-confirm="Delete member '{{ m.name }}'? This cannot be undone.">
+              <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">👥</div>
+  <h3>No members found</h3>
+  <p>{% if query %}Try adjusting your filters.{% else %}Register your first member.{% endif %}</p>
+  {% if not query %}
+  <a href="{{ url_for('members.add') }}" class="btn btn-primary mt-3">+ Add First Member</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
